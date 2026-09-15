@@ -5,15 +5,26 @@
     "packages/*",
     "benchmark"
   ],
-  "devDependencies": {
-    "@biomejs/biome": "^2.3.8",
-    "@changesets/cli": "^2.29.7",
-    "typescript": "^5.9.3"
-  },
+  "type": "module",
   "scripts": {
+    "build": "pnpm recursive run build",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "test": "pnpm recursive run test",
+    "type-check": "pnpm recursive run type-check",
     "cs:ver": "changeset version",
     "cs:pub": "changeset publish",
     "cs:add": "changeset add",
     "cs:init": "changeset init"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.7",
+    "@lxsmnsyc/oxlint-config": "^0.1.2",
+    "oxfmt": "^0.68.0",
+    "oxlint": "^1.83.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^5.9.3"
   }
 }

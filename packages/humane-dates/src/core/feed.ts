@@ -17,17 +17,10 @@ export function lookFeed(feed: Feed): string {
 }
 
 export function peekFeed(feed: Feed, size: number): string {
-  return feed.source.substring(
-    feed.cursor,
-    Math.min(feed.cursor + size, feed.size),
-  );
+  return feed.source.substring(feed.cursor, Math.min(feed.cursor + size, feed.size));
 }
 
-export function eatFeed(
-  feed: Feed,
-  pattern: string,
-  size = pattern.length,
-): boolean {
+export function eatFeed(feed: Feed, pattern: string, size = pattern.length): boolean {
   if (lookFeed(feed).startsWith(pattern)) {
     feed.cursor += size;
     return true;

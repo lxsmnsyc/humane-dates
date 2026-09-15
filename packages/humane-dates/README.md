@@ -21,6 +21,7 @@ pnpm add humane-dates
 ## Usage
 
 ```js
+
 ```
 
 ## Sponsors

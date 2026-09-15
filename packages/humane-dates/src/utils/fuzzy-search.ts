@@ -1,4 +1,4 @@
-export default function fuzzysearch(needle: string, haystack: string) {
+export default function fuzzysearch(needle: string, haystack: string): boolean {
   needle = needle.toLowerCase();
   haystack = haystack.toLowerCase();
   const hlen = haystack.length;

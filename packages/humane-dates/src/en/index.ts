@@ -1,2 +1,2 @@
 export * from './api';
-export { suggest } from './suggest';
+export { default as suggest } from './suggest';

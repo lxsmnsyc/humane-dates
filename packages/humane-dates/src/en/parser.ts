@@ -33,12 +33,8 @@ function parseKeyword<Key extends Keywords, Result>(
   key: Key,
   transform: (value: string) => Result,
 ): ASTTransformer<KeywordNode<Key, Result>> {
-  return ast => {
-    if (
-      ast.kind === 'solo' &&
-      ast.tag === key &&
-      ast.children.kind === 'value'
-    ) {
+  return (ast) => {
+    if (ast.kind === 'solo' && ast.tag === key && ast.children.kind === 'value') {
       return {
         type: key,
         value: transform(ast.children.tag),
@@ -49,49 +45,20 @@ function parseKeyword<Key extends Keywords, Result>(
 }
 
 export type CompleteNode = KeywordNode<'complete', 'now'>;
-export type CompleteTimeNode = KeywordNode<
-  'complete-time',
-  'midnight' | 'noon'
->;
-export type CompleteDateNode = KeywordNode<
-  'complete-date',
-  'tomorrow' | 'today' | 'yesterday'
->;
-export type TimeUnitNode = KeywordNode<
-  'time-unit',
-  'hours' | 'minutes' | 'seconds'
->;
-export type DateUnitNode = KeywordNode<
-  'date-unit',
-  'days' | 'weeks' | 'months' | 'years'
->;
+export type CompleteTimeNode = KeywordNode<'complete-time', 'midnight' | 'noon'>;
+export type CompleteDateNode = KeywordNode<'complete-date', 'tomorrow' | 'today' | 'yesterday'>;
+export type TimeUnitNode = KeywordNode<'time-unit', 'hours' | 'minutes' | 'seconds'>;
+export type DateUnitNode = KeywordNode<'date-unit', 'days' | 'weeks' | 'months' | 'years'>;
 export type RelativeNode = KeywordNode<'relative', 'before' | 'after'>;
-export type DirectionalNode = KeywordNode<
-  'directional',
-  'last' | 'next' | 'this'
->;
+export type DirectionalNode = KeywordNode<'directional', 'last' | 'next' | 'this'>;
 export type MonthsNode = KeywordNode<
   'months',
-  | 'jan'
-  | 'feb'
-  | 'mar'
-  | 'apr'
-  | 'may'
-  | 'jun'
-  | 'jul'
-  | 'aug'
-  | 'sep'
-  | 'oct'
-  | 'nov'
-  | 'dec'
+  'jan' | 'feb' | 'mar' | 'apr' | 'may' | 'jun' | 'jul' | 'aug' | 'sep' | 'oct' | 'nov' | 'dec'
 >;
-export type DaysNode = KeywordNode<
-  'days',
-  'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
->;
+export type DaysNode = KeywordNode<'days', 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'>;
 export type MeridiemNode = KeywordNode<'meridiem', 'am' | 'pm'>;
 
-const parseComplete = parseKeyword('complete', value => {
+const parseComplete = parseKeyword('complete', (value) => {
   switch (value) {
     case 'now':
       return value;
@@ -99,7 +66,7 @@ const parseComplete = parseKeyword('complete', value => {
       throw new Error('invalid Complete keyword');
   }
 });
-const parseCompleteTime = parseKeyword('complete-time', value => {
+const parseCompleteTime = parseKeyword('complete-time', (value) => {
   switch (value) {
     case 'midnight':
     case 'noon':
@@ -108,7 +75,7 @@ const parseCompleteTime = parseKeyword('complete-time', value => {
       throw new Error('invalid CompleteTime keyword');
   }
 });
-const parseCompleteDate = parseKeyword('complete-date', value => {
+const parseCompleteDate = parseKeyword('complete-date', (value) => {
   switch (value) {
     case 'today':
     case 'tomorrow':
@@ -118,7 +85,7 @@ const parseCompleteDate = parseKeyword('complete-date', value => {
       throw new Error('invalid CompleteDate keyword');
   }
 });
-const parseTimeUnit = parseKeyword('time-unit', value => {
+const parseTimeUnit = parseKeyword('time-unit', (value) => {
   switch (value) {
     case 'hours-unit':
       return 'hours';
@@ -130,7 +97,7 @@ const parseTimeUnit = parseKeyword('time-unit', value => {
       throw new Error('invalid TimeUnit keyword');
   }
 });
-const parseDateUnit = parseKeyword('date-unit', value => {
+const parseDateUnit = parseKeyword('date-unit', (value) => {
   switch (value) {
     case 'days-unit':
       return 'days';
@@ -144,7 +111,7 @@ const parseDateUnit = parseKeyword('date-unit', value => {
       throw new Error('invalid DateUnit keyword');
   }
 });
-const parseRelative = parseKeyword('relative', value => {
+const parseRelative = parseKeyword('relative', (value) => {
   switch (value) {
     case 'before':
     case 'after':
@@ -153,7 +120,7 @@ const parseRelative = parseKeyword('relative', value => {
       throw new Error('invalid Relative keyword');
   }
 });
-const parseDirectional = parseKeyword('directional', value => {
+const parseDirectional = parseKeyword('directional', (value) => {
   switch (value) {
     case 'last':
     case 'next':
@@ -163,7 +130,7 @@ const parseDirectional = parseKeyword('directional', value => {
       throw new Error('invalid Directional keyword');
   }
 });
-const parseMonths = parseKeyword('months', value => {
+const parseMonths = parseKeyword('months', (value) => {
   switch (value) {
     case 'jan':
     case 'feb':
@@ -182,7 +149,7 @@ const parseMonths = parseKeyword('months', value => {
       throw new Error('invalid Months keyword');
   }
 });
-const parseDays = parseKeyword('days', value => {
+const parseDays = parseKeyword('days', (value) => {
   switch (value) {
     case 'sun':
     case 'mon':
@@ -196,7 +163,7 @@ const parseDays = parseKeyword('days', value => {
       throw new Error('invalid Days keyword');
   }
 });
-const parseMeridiem = parseKeyword('meridiem', value => {
+const parseMeridiem = parseKeyword('meridiem', (value) => {
   switch (value) {
     case 'meridiem-am':
       return 'am';
@@ -228,11 +195,10 @@ function parseDirectionalSequence(ast: AST): number | undefined {
     let offset = 0;
     for (let i = 0, len = ast.children.length; i < len; i++) {
       const value = parseDirectionalPart(ast.children[i]);
-      if (value != null) {
-        offset += value;
-      } else {
+      if (value == null) {
         return undefined;
       }
+      offset += value;
     }
     return offset;
   }
@@ -252,8 +218,7 @@ function parseTimeValue(ast: AST): TimeValueNode | undefined {
     if (value.kind === 'value' && unit) {
       return {
         type: 'time-value',
-        value:
-          value.tag === 'singular' ? 1 : Number.parseInt(value.children, 10),
+        value: value.tag === 'singular' ? 1 : Number.parseInt(value.children, 10),
         unit,
       };
     }
@@ -274,8 +239,7 @@ function parseDateValue(ast: AST): DateValueNode | undefined {
     if (value.kind === 'value' && unit) {
       return {
         type: 'date-value',
-        value:
-          value.tag === 'singular' ? 1 : Number.parseInt(value.children, 10),
+        value: value.tag === 'singular' ? 1 : Number.parseInt(value.children, 10),
         unit,
       };
     }
@@ -324,8 +288,7 @@ function parseYearPart(ast: AST): YearPartNode | undefined {
         value: Number.parseInt(ast.children.children, 10),
       };
     }
-    const result =
-      parseAnnotatedYear(ast.children) || parseDirectionalYear(ast.children);
+    const result = parseAnnotatedYear(ast.children) ?? parseDirectionalYear(ast.children);
     if (result) {
       return {
         type: 'year-part',
@@ -400,9 +363,7 @@ export interface MonthPartNode {
 function parseMonthPart(ast: AST): MonthPartNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'month-part') {
     const value =
-      parseMonthPart1(ast.children) ||
-      parseMonthPart2(ast.children) ||
-      parseMonths(ast.children);
+      parseMonthPart1(ast.children) ?? parseMonthPart2(ast.children) ?? parseMonths(ast.children);
     if (value) {
       return {
         type: 'month-part',
@@ -420,7 +381,7 @@ export interface SecondsPartNode {
 
 function parseSecondsPart(ast: AST): SecondsPartNode | undefined {
   const current = parseMaybe(ast);
-  if (current && current.kind === 'multi' && current.tag === 'seconds-part') {
+  if (current?.kind === 'multi' && current.tag === 'seconds-part') {
     const value = current.children[3];
     if (value.kind === 'value') {
       return {
@@ -440,7 +401,7 @@ export interface MinutesPartNode {
 
 function parseMinutesPart(ast: AST): MinutesPartNode | undefined {
   const current = parseMaybe(ast);
-  if (current && current.kind === 'multi' && current.tag === 'minutes-part') {
+  if (current?.kind === 'multi' && current.tag === 'minutes-part') {
     const minutes = current.children[3];
     if (minutes.kind === 'value') {
       return {
@@ -505,8 +466,7 @@ export interface SpecificTimeNode {
 
 function parseSpecificTime(ast: AST): SpecificTimeNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'specific-time') {
-    const result =
-      parseHour12Clock(ast.children) || parseHour24Clock(ast.children);
+    const result = parseHour12Clock(ast.children) ?? parseHour24Clock(ast.children);
     if (result) {
       return {
         type: 'specific-time',
@@ -524,8 +484,7 @@ export interface FullTimeNode {
 
 function parseFullTime(ast: AST): FullTimeNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'full-time') {
-    const result =
-      parseSpecificTime(ast.children) || parseCompleteTime(ast.children);
+    const result = parseSpecificTime(ast.children) ?? parseCompleteTime(ast.children);
     if (result) {
       return {
         type: 'full-time',
@@ -616,8 +575,8 @@ export interface SpecificDateNode {
 function parseSpecificDate(ast: AST): SpecificDateNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'specific-date') {
     const result =
-      parseDateFormat1(ast.children) ||
-      parseDateFormat2(ast.children) ||
+      parseDateFormat1(ast.children) ??
+      parseDateFormat2(ast.children) ??
       parseDateFormat3(ast.children);
     if (result) {
       return {
@@ -637,10 +596,12 @@ export interface RelativeDayNode {
 
 function parseRelativeDay(ast: AST): RelativeDayNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'relative-day') {
-    const days = parseDays(ast.children[0]) || parseDays(ast.children[3]);
+    const days = parseDays(ast.children[0]) ?? parseDays(ast.children[3]);
     const offset =
-      parseDirectionalSequence(ast.children[2]) ||
-      parseDirectionalSequence(ast.children[0]);
+      // Kept as `||`: a 0 offset (`this`) falls through to the other child, and
+      // `??` would change which inputs parse.
+      // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+      parseDirectionalSequence(ast.children[2]) || parseDirectionalSequence(ast.children[0]);
     if (days && offset != null) {
       return {
         type: 'relative-day',
@@ -660,11 +621,12 @@ export interface RelativeMonthNode {
 
 function parseRelativeMonth(ast: AST): RelativeMonthNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'relative-month') {
-    const month =
-      parseMonthPart(ast.children[0]) || parseMonthPart(ast.children[3]);
+    const month = parseMonthPart(ast.children[0]) ?? parseMonthPart(ast.children[3]);
     const offset =
-      parseDirectionalSequence(ast.children[2]) ||
-      parseDirectionalSequence(ast.children[0]);
+      // Kept as `||`: a 0 offset (`this`) falls through to the other child, and
+      // `??` would change which inputs parse.
+      // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+      parseDirectionalSequence(ast.children[2]) || parseDirectionalSequence(ast.children[0]);
     if (month && offset != null) {
       return {
         type: 'relative-month',
@@ -683,8 +645,7 @@ export interface RelativeDateNode {
 
 function parseRelativeDate(ast: AST): RelativeDateNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'relative-date') {
-    const result =
-      parseRelativeDay(ast.children) || parseRelativeMonth(ast.children);
+    const result = parseRelativeDay(ast.children) ?? parseRelativeMonth(ast.children);
     if (result) {
       return {
         type: 'relative-date',
@@ -705,8 +666,8 @@ function parseDirectionalDate(ast: AST): DirectionalDateNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'directional-date') {
     const offset = parseDirectionalSequence(ast.children[0]);
     const value =
-      parseMonthPart(ast.children[1]) ||
-      parseDateUnit(ast.children[1]) ||
+      parseMonthPart(ast.children[1]) ??
+      parseDateUnit(ast.children[1]) ??
       parseDays(ast.children[1]);
     if (offset != null && value) {
       return {
@@ -728,8 +689,7 @@ export interface DirectionalTimeNode {
 function parseDirectionalTime(ast: AST): DirectionalTimeNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'directional-time') {
     const offset = parseDirectionalSequence(ast.children[0]);
-    const value =
-      parseTimeUnit(ast.children[1]) || parseFullTime(ast.children[1]);
+    const value = parseTimeUnit(ast.children[1]) ?? parseFullTime(ast.children[1]);
     if (offset != null && value) {
       return {
         type: 'directional-time',
@@ -754,10 +714,10 @@ export interface FullDateNode {
 function parseFullDate(ast: AST): FullDateNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'full-date') {
     const result =
-      parseSpecificDate(ast.children) ||
-      parseDirectionalDate(ast.children) ||
-      parseRelativeDate(ast.children) ||
-      parseMonthPart(ast.children) ||
+      parseSpecificDate(ast.children) ??
+      parseDirectionalDate(ast.children) ??
+      parseRelativeDate(ast.children) ??
+      parseMonthPart(ast.children) ??
       parseCompleteDate(ast.children);
     if (result) {
       return {
@@ -792,14 +752,12 @@ export interface IndependentDateTimeNode {
   value: DateNode | TimeNode | DirectionalTimeNode | CompleteNode;
 }
 
-function parseIndependentDateTime(
-  ast: AST,
-): IndependentDateTimeNode | undefined {
+function parseIndependentDateTime(ast: AST): IndependentDateTimeNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'independent-date-time') {
     const result =
-      parseDate(ast.children) ||
-      parseTime(ast.children) ||
-      parseDirectionalTime(ast.children) ||
+      parseDate(ast.children) ??
+      parseTime(ast.children) ??
+      parseDirectionalTime(ast.children) ??
       parseComplete(ast.children);
 
     if (result) {
@@ -817,14 +775,12 @@ export interface IndependentFullDateTimeNode {
   value: FullDateNode | FullTimeNode | DirectionalTimeNode | CompleteNode;
 }
 
-function parseIndependentFullDateTime(
-  ast: AST,
-): IndependentFullDateTimeNode | undefined {
+function parseIndependentFullDateTime(ast: AST): IndependentFullDateTimeNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'independent-full-date-time') {
     const result =
-      parseFullDate(ast.children) ||
-      parseFullTime(ast.children) ||
-      parseDirectionalTime(ast.children) ||
+      parseFullDate(ast.children) ??
+      parseFullTime(ast.children) ??
+      parseDirectionalTime(ast.children) ??
       parseComplete(ast.children);
 
     if (result) {
@@ -882,8 +838,7 @@ export interface DateTimeAgoNode {
 function parseDateTimeAgo(ast: AST): DateTimeAgoNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'date-time-ago') {
     const value = ast.children[0];
-    const unit =
-      parseDateUnit(ast.children[2]) || parseTimeUnit(ast.children[2]);
+    const unit = parseDateUnit(ast.children[2]) ?? parseTimeUnit(ast.children[2]);
     if (value.kind === 'value' && unit) {
       return {
         type: 'date-time-ago',
@@ -904,8 +859,7 @@ export interface InDateTimeNode {
 function parseInDateTime(ast: AST): InDateTimeNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'in-date-time') {
     const value = ast.children[2];
-    const unit =
-      parseDateUnit(ast.children[4]) || parseTimeUnit(ast.children[4]);
+    const unit = parseDateUnit(ast.children[4]) ?? parseTimeUnit(ast.children[4]);
     if (value.kind === 'value' && unit) {
       return {
         type: 'in-date-time',
@@ -924,12 +878,9 @@ export interface RelativeDateTimeNode {
   target: IndependentFullDateTimeNode;
 }
 
-export function parseRelativeDateTime(
-  ast: AST,
-): RelativeDateTimeNode | undefined {
+export function parseRelativeDateTime(ast: AST): RelativeDateTimeNode | undefined {
   if (ast.kind === 'multi' && ast.tag === 'relative-date-time') {
-    const value =
-      parseDateValue(ast.children[0]) || parseTimeValue(ast.children[0]);
+    const value = parseDateValue(ast.children[0]) ?? parseTimeValue(ast.children[0]);
     const relative = parseRelative(ast.children[2]);
     const target = parseIndependentFullDateTime(ast.children[4]);
     if (value && relative && target) {
@@ -957,11 +908,11 @@ export interface DateTimeNode {
 export function parseDateTime(ast: AST): DateTimeNode | undefined {
   if (ast.kind === 'solo' && ast.tag === 'date-time') {
     const result =
-      parseDateTimeSequence(ast.children) ||
-      parseTimeDateSequence(ast.children) ||
-      parseDateTimeAgo(ast.children) ||
-      parseInDateTime(ast.children) ||
-      parseRelativeDateTime(ast.children) ||
+      parseDateTimeSequence(ast.children) ??
+      parseTimeDateSequence(ast.children) ??
+      parseDateTimeAgo(ast.children) ??
+      parseInDateTime(ast.children) ??
+      parseRelativeDateTime(ast.children) ??
       parseIndependentDateTime(ast.children);
 
     if (result) {

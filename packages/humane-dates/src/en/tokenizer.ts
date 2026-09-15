@@ -1,5 +1,5 @@
 import { createFeed, moreFeed } from '../core/feed';
-import { pattern, type Token } from '../core/matcher';
+import { type Token, pattern } from '../core/matcher';
 
 const TOKEN = [
   pattern('whitespace', '\\s+'),
@@ -9,7 +9,7 @@ const TOKEN = [
   pattern('ignore', '.'),
 ];
 
-export function tokenize(input: string) {
+export default function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
   const feed = createFeed(input);
   const len = TOKEN.length;

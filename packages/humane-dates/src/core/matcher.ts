@@ -1,4 +1,4 @@
-import { eatFeed, type Feed, lookFeed } from './feed';
+import { type Feed, eatFeed, lookFeed } from './feed';
 
 export interface ASTPosition {
   start: number;
@@ -16,7 +16,7 @@ export type Matcher = (feed: Feed) => Token | null | undefined;
 
 export function pattern(tag: string, value: string, flags?: string): Matcher {
   const regexp = new RegExp(`^${value}`, flags);
-  return feed => {
+  return (feed) => {
     const peeked = lookFeed(feed);
     if (regexp.test(peeked)) {
       const result = regexp.exec(peeked);

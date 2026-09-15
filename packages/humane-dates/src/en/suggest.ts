@@ -1,5 +1,5 @@
 import fuzzysearch from '../utils/fuzzy-search';
-import { levenshtein } from '../utils/levehnstein';
+import levenshtein from '../utils/levehnstein';
 import { parse } from './api';
 
 const MONTHS = [
@@ -17,15 +17,7 @@ const MONTHS = [
   'December',
 ];
 
-const DAYS = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const DIRECTIONAL = ['Next', 'Last', 'This'];
 
@@ -232,11 +224,7 @@ function completion(input: string, referenceDate: Date): string[] {
     }
   } else if (!info.specified.day) {
     const base = `on ${SHORTHAND_MONTH[info.date.getMonth()]}`;
-    for (
-      let i = 1, max = MONTHS_DENOM[MONTHS[info.date.getMonth()]];
-      i <= max;
-      i++
-    ) {
+    for (let i = 1, max = MONTHS_DENOM[MONTHS[info.date.getMonth()]]; i <= max; i++) {
       results.push(`${base} ${i} ${info.date.getFullYear()}`);
     }
   } else if (!info.specified.hours) {
@@ -246,11 +234,7 @@ function completion(input: string, referenceDate: Date): string[] {
     }
   } else if (!info.specified.minutes) {
     const base = `on ${SHORTHAND_MONTH[info.date.getMonth()]} ${info.date.getDate()} ${info.date.getFullYear()} at ${info.date.getHours()}`;
-    for (
-      let i = DENOMS.minutes[0], max = DENOMS.minutes[1];
-      i < max;
-      i += DENOMS.minutes[0]
-    ) {
+    for (let i = DENOMS.minutes[0], max = DENOMS.minutes[1]; i < max; i += DENOMS.minutes[0]) {
       if (i < 10) {
         results.push(`${base}:0${i}`);
       } else {
@@ -262,7 +246,7 @@ function completion(input: string, referenceDate: Date): string[] {
   return results;
 }
 
-export function suggest(input: string, referenceDate = new Date()): string[] {
+export default function suggest(input: string, referenceDate = new Date()): string[] {
   const parsed = completion(input, referenceDate);
   if (parsed.length > 0) {
     return parsed;
@@ -270,9 +254,7 @@ export function suggest(input: string, referenceDate = new Date()): string[] {
   const result0 = I_I.exec(input);
   if (result0) {
     const [pattern, left, right] = result0;
-    const results = Array.from(
-      new Set([...populateByKeyword(left), ...populateByKeyword(right)]),
-    );
+    const results = Array.from(new Set([...populateByKeyword(left), ...populateByKeyword(right)]));
     return measure(pattern, results);
   }
 

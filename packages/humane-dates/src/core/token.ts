@@ -46,7 +46,7 @@ export type AST = SingleAST | MultiAST | MaybeAST | ValueAST;
 
 export type ASTMatcher = (feed: TokenFeed) => AST | undefined;
 
-export function either<T extends ASTMatcher[]>(...args: T): ASTMatcher {
+export function either(...args: ASTMatcher[]): ASTMatcher {
   return (feed: TokenFeed) => {
     for (let i = 0, len = args.length; i < len; i++) {
       const result = args[i](feed);
@@ -59,17 +59,14 @@ export function either<T extends ASTMatcher[]>(...args: T): ASTMatcher {
   };
 }
 
-export function alternation<T extends ASTMatcher[]>(
-  tag: string,
-  grammar: T,
-): ASTMatcher {
+export function alternation(name: string, grammar: ASTMatcher[]): ASTMatcher {
   return (feed: TokenFeed) => {
     for (let i = 0, len = grammar.length; i < len; i++) {
       const result = grammar[i](feed);
 
       if (result) {
         return {
-          tag,
+          tag: name,
           kind: 'solo',
           children: result,
           start: result.start,
@@ -99,29 +96,25 @@ function getLast(ast: AST[]): AST | undefined {
   return undefined;
 }
 
-export function sequence<T extends ASTMatcher[]>(
-  tag: string,
-  grammar: T,
-): ASTMatcher {
+export function sequence(name: string, grammar: ASTMatcher[]): ASTMatcher {
   return (feed: TokenFeed): AST | undefined => {
     const results: AST[] = [];
     const { cursor } = feed;
     for (let i = 0, len = grammar.length; i < len; i += 1) {
       const result = grammar[i](feed);
 
-      if (result != null) {
-        results.push(result);
-      } else {
+      if (result == null) {
         feed.cursor = cursor;
         return undefined;
       }
+      results.push(result);
     }
 
     const first = getFirst(results);
     const last = getLast(results);
     if (first && last) {
       return {
-        tag,
+        tag: name,
         kind: 'multi',
         children: results,
         start: first.start,
@@ -133,20 +126,13 @@ export function sequence<T extends ASTMatcher[]>(
   };
 }
 
-export function quantifier(
-  tag: string,
-  matcher: ASTMatcher,
-  min = 0,
-  max?: number,
-): ASTMatcher {
-  return feed => {
+export function quantifier(name: string, matcher: ASTMatcher, min = 0, max?: number): ASTMatcher {
+  return (feed) => {
     const results: AST[] = [];
     const { cursor } = feed;
+    const limit = max ?? Number.POSITIVE_INFINITY;
     let count = 0;
-    while (true) {
-      if (max != null && count >= max) {
-        break;
-      }
+    while (count < limit) {
       const parsed = matcher(feed);
       if (!parsed) {
         break;
@@ -159,7 +145,7 @@ export function quantifier(
       const last = getLast(results);
       if (first && last) {
         return {
-          tag,
+          tag: name,
           kind: 'multi',
           children: results,
           start: first.start,
@@ -172,7 +158,7 @@ export function quantifier(
   };
 }
 
-export function optional<T extends ASTMatcher>(grammar: T): ASTMatcher {
+export function optional(grammar: ASTMatcher): ASTMatcher {
   return (feed: TokenFeed): AST => {
     const result = grammar(feed);
     return {
@@ -184,17 +170,14 @@ export function optional<T extends ASTMatcher>(grammar: T): ASTMatcher {
   };
 }
 
-export function match(
-  tag: string,
-  filter: (token: Token) => boolean,
-): ASTMatcher {
+export function match(name: string, filter: (token: Token) => boolean): ASTMatcher {
   return (feed: TokenFeed) => {
     if (feed.cursor < feed.size) {
       const current = feed.source[feed.cursor];
       if (filter(current)) {
         feed.cursor++;
         return {
-          tag,
+          tag: name,
           kind: 'value',
           children: current.value,
           start: current.start,
@@ -206,22 +189,14 @@ export function match(
   };
 }
 
-export function tag(tag: string, target: string): ASTMatcher {
-  return match(tag, token => token.tag === target);
+export function tag(name: string, target: string): ASTMatcher {
+  return match(name, (token) => token.tag === target);
 }
 
-export function literal(
-  tag: string,
-  target: string,
-  value: string,
-): ASTMatcher {
-  return match(tag, token => token.tag === target && token.value === value);
+export function literal(name: string, target: string, value: string): ASTMatcher {
+  return match(name, (token) => token.tag === target && token.value === value);
 }
 
-export function regex(
-  tag: string,
-  target: string,
-  pattern: RegExp,
-): ASTMatcher {
-  return match(tag, token => token.tag === target && pattern.test(token.value));
+export function regex(name: string, target: string, pattern: RegExp): ASTMatcher {
+  return match(name, (token) => token.tag === target && pattern.test(token.value));
 }

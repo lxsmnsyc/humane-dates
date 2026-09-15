@@ -1,4 +1,4 @@
-export function levenshtein(a: string, b: string): number {
+export default function levenshtein(a: string, b: string): number {
   const an = a ? a.length : 0;
   const bn = b ? b.length : 0;
   if (an === 0) {
@@ -9,10 +9,9 @@ export function levenshtein(a: string, b: string): number {
   }
   a = a.toLowerCase();
   b = b.toLowerCase();
-  const matrix = new Array<number[]>(bn + 1);
+  const matrix: number[][] = [];
   for (let i = 0; i <= bn; ++i) {
-    matrix[i] = new Array<number>(an + 1);
-    matrix[i][0] = i;
+    matrix[i] = [i];
   }
   const firstRow = matrix[0];
   for (let j = 1; j <= an; ++j) {

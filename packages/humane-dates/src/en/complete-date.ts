@@ -29,25 +29,9 @@ function convertDateInfo(info: ExtractedHumaneDate): DateInfo {
   };
 }
 
-const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function dateInfoToString(
-  info: DateInfo,
-  specified: SpecifiedDateProperty,
-): string {
+function dateInfoToString(info: DateInfo, specified: SpecifiedDateProperty): string {
   let result = '';
 
   if (specified.month) {
@@ -111,7 +95,7 @@ const HOURS_RANGE = 23;
 const MINUTES_INTERVAL = 5;
 const MAX_MINUTES = 55;
 
-export function completeDate(info: ExtractedHumaneDate): string[] {
+export default function completeDate(info: ExtractedHumaneDate): string[] {
   const suggestions: DateInfo[] = [];
   const dateInfo = convertDateInfo(info);
   const specified: SpecifiedDateProperty = { ...info.specified };
@@ -153,5 +137,5 @@ export function completeDate(info: ExtractedHumaneDate): string[] {
   //   }
   //   specified.seconds = true;
   // }
-  return suggestions.map(suggestion => dateInfoToString(suggestion, specified));
+  return suggestions.map((suggestion) => dateInfoToString(suggestion, specified));
 }

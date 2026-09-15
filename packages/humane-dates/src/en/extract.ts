@@ -13,7 +13,6 @@ import {
 } from 'date-fns';
 import type {
   CompleteDateNode,
-  CompleteNode,
   CompleteTimeNode,
   DateFormatNode,
   DateNode,
@@ -85,10 +84,7 @@ export interface ExtractedHumaneDate {
   specified: SpecifiedDateProperty;
 }
 
-function createExtractedHumaneDate(
-  referenceDate: Date,
-  input: string,
-): ExtractedHumaneDate {
+function createExtractedHumaneDate(referenceDate: Date, input: string): ExtractedHumaneDate {
   const cloned = new Date(referenceDate);
 
   return {
@@ -146,10 +142,7 @@ function setDateSpecified(state: ExtractedHumaneDate): void {
   state.specified.year = true;
 }
 
-function extractCompleteDate(
-  state: ExtractedHumaneDate,
-  node: CompleteDateNode,
-): void {
+function extractCompleteDate(state: ExtractedHumaneDate, node: CompleteDateNode): void {
   switch (node.value) {
     case 'today':
       break;
@@ -182,10 +175,7 @@ function extractMonthPart(node: MonthPartNode): {
   };
 }
 
-function extractDirectionalDate(
-  state: ExtractedHumaneDate,
-  node: DirectionalDateNode,
-): void {
+function extractDirectionalDate(state: ExtractedHumaneDate, node: DirectionalDateNode): void {
   switch (node.value.type) {
     case 'date-unit':
       add(state, node.value.value, node.offset);
@@ -213,11 +203,7 @@ function extractDirectionalDate(
     case 'month-part': {
       const monthPart = extractMonthPart(node.value);
       // Create a dummy date
-      const base = new Date(
-        state.date.getFullYear(),
-        monthPart.month,
-        monthPart.date ?? 1,
-      );
+      const base = new Date(state.date.getFullYear(), monthPart.month, monthPart.date ?? 1);
       let offset = node.offset;
       if (offset < 0) {
         // Check first if dummy date is "past" from the current date
@@ -237,10 +223,7 @@ function extractDirectionalDate(
   }
 }
 
-function extractRelativeDay(
-  state: ExtractedHumaneDate,
-  node: RelativeDayNode,
-): void {
+function extractRelativeDay(state: ExtractedHumaneDate, node: RelativeDayNode): void {
   const targetISODay = DAY_INDEX[node.days.value];
   const currentISODay = getISODay(state.date);
 
@@ -252,10 +235,7 @@ function extractRelativeDay(
   state.date = addDays(offsetWeek, targetISODay - 1);
 }
 
-function extractRelativeMonth(
-  state: ExtractedHumaneDate,
-  node: RelativeMonthNode,
-): void {
+function extractRelativeMonth(state: ExtractedHumaneDate, node: RelativeMonthNode): void {
   const monthPart = extractMonthPart(node.month);
   state.date = addYears(set(state.date, monthPart), node.offset);
   state.specified.year = true;
@@ -265,10 +245,7 @@ function extractRelativeMonth(
   }
 }
 
-function extractRelativeDate(
-  state: ExtractedHumaneDate,
-  node: RelativeDateNode,
-): void {
+function extractRelativeDate(state: ExtractedHumaneDate, node: RelativeDateNode): void {
   switch (node.value.type) {
     case 'relative-day':
       extractRelativeDay(state, node.value);
@@ -280,10 +257,7 @@ function extractRelativeDate(
   }
 }
 
-function extractDateFormat(
-  state: ExtractedHumaneDate,
-  node: DateFormatNode,
-): void {
+function extractDateFormat(state: ExtractedHumaneDate, node: DateFormatNode): void {
   const monthPart = extractMonthPart(node.month);
   if (typeof node.year.value === 'number') {
     state.date.setFullYear(node.year.value);
@@ -298,10 +272,7 @@ function extractDateFormat(
   }
 }
 
-function extractSpecificDate(
-  state: ExtractedHumaneDate,
-  node: SpecificDateNode,
-): void {
+function extractSpecificDate(state: ExtractedHumaneDate, node: SpecificDateNode): void {
   extractDateFormat(state, node.value);
 }
 
@@ -341,10 +312,7 @@ function setTimeSpecified(state: ExtractedHumaneDate): void {
   state.specified.seconds = true;
 }
 
-function extractCompleteTime(
-  state: ExtractedHumaneDate,
-  node: CompleteTimeNode,
-): void {
+function extractCompleteTime(state: ExtractedHumaneDate, node: CompleteTimeNode): void {
   switch (node.value) {
     case 'midnight':
       state.date = set(state.date, {
@@ -383,8 +351,7 @@ interface HoursPart {
 
 function extractHour12Clock(node: Hour12ClockNode): HoursPart {
   return {
-    hours:
-      node.hours + (node.meridiem.value === 'pm' && node.hours < 12 ? 12 : 0),
+    hours: node.hours + (node.meridiem.value === 'pm' && node.hours < 12 ? 12 : 0),
     minutes: node.minutes ? extractMinutesPart(node.minutes) : undefined,
   };
 }
@@ -434,36 +401,24 @@ function extractTime(state: ExtractedHumaneDate, node: TimeNode): void {
   extractFullTime(state, node.value);
 }
 
-function extractDateTimeSequence(
-  state: ExtractedHumaneDate,
-  node: DateTimeSequenceNode,
-): void {
+function extractDateTimeSequence(state: ExtractedHumaneDate, node: DateTimeSequenceNode): void {
   extractTime(state, node.time);
   extractDate(state, node.date);
 }
 
-function extractDateTimeAgo(
-  state: ExtractedHumaneDate,
-  node: DateTimeAgoNode,
-): void {
+function extractDateTimeAgo(state: ExtractedHumaneDate, node: DateTimeAgoNode): void {
   add(state, node.unit.value, -node.value);
   setTimeSpecified(state);
   setDateSpecified(state);
 }
 
-function extractInDateTime(
-  state: ExtractedHumaneDate,
-  node: InDateTimeNode,
-): void {
+function extractInDateTime(state: ExtractedHumaneDate, node: InDateTimeNode): void {
   add(state, node.unit.value, node.value);
   setTimeSpecified(state);
   setDateSpecified(state);
 }
 
-function extractDirectionalTime(
-  state: ExtractedHumaneDate,
-  node: DirectionalTimeNode,
-): void {
+function extractDirectionalTime(state: ExtractedHumaneDate, node: DirectionalTimeNode): void {
   if (node.value.type === 'full-time') {
     const prevHours = state.date.getHours();
 
@@ -484,12 +439,9 @@ function extractDirectionalTime(
   setDateSpecified(state);
 }
 
-function extractComplete(state: ExtractedHumaneDate, node: CompleteNode): void {
-  switch (node.value) {
-    case 'now':
-      setDateSpecified(state);
-      break;
-  }
+// `now` is the only complete keyword.
+function extractComplete(state: ExtractedHumaneDate): void {
+  setDateSpecified(state);
 }
 
 function extractIndependentDateTime(
@@ -498,7 +450,7 @@ function extractIndependentDateTime(
 ): void {
   switch (node.value.type) {
     case 'complete':
-      extractComplete(state, node.value);
+      extractComplete(state);
       break;
     case 'date':
       extractDate(state, node.value);
@@ -518,7 +470,7 @@ function extractIndependentFullDateTime(
 ): void {
   switch (node.value.type) {
     case 'complete':
-      extractComplete(state, node.value);
+      extractComplete(state);
       break;
     case 'directional-time':
       extractDirectionalTime(state, node.value);
@@ -532,10 +484,7 @@ function extractIndependentFullDateTime(
   }
 }
 
-function extractRelativeDateTime(
-  state: ExtractedHumaneDate,
-  node: RelativeDateTimeNode,
-): void {
+function extractRelativeDateTime(state: ExtractedHumaneDate, node: RelativeDateTimeNode): void {
   const offset = node.value.value;
   const unit = node.value.unit.value;
   extractIndependentFullDateTime(state, node.target);

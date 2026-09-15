@@ -1,4 +1,4 @@
-import { en } from './dist/esm/development/index.mjs';
+import { en } from './dist/index.js';
 
 const parsed = en.parse('next friday', {
   referenceDate: new Date(),

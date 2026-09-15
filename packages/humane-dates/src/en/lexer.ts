@@ -51,12 +51,7 @@ const WEEKS_UNIT = regex('weeks-unit', 'ident', /^(weeks?|wks?\.?)$/i);
 const MONTHS_UNIT = regex('months-unit', 'ident', /^(months?|mos?\.?)$/i);
 const YEARS_UNIT = regex('years-unit', 'ident', /^(years?|yrs?\.?)$/i);
 
-const DATE_UNIT = alternation('date-unit', [
-  DAYS_UNIT,
-  WEEKS_UNIT,
-  MONTHS_UNIT,
-  YEARS_UNIT,
-]);
+const DATE_UNIT = alternation('date-unit', [DAYS_UNIT, WEEKS_UNIT, MONTHS_UNIT, YEARS_UNIT]);
 
 const COMPLETE = alternation('complete', [regex('now', 'ident', /^(now)$/i)]);
 
@@ -108,11 +103,7 @@ const DAYS = alternation('days', [
   regex('sat', 'ident', /^sat(urday|\.?)$/i),
 ]);
 
-const DAY_NUMBER = regex(
-  'day-number',
-  'number',
-  /^(0?[0-9]|1[0-9]|2[0-9]|3[01])$/i,
-);
+const DAY_NUMBER = regex('day-number', 'number', /^(0?[0-9]|1[0-9]|2[0-9]|3[01])$/i);
 const YEAR_NUMBER = regex('year-number', 'number', /^[1-9][0-9][0-9][0-9]+$/i);
 
 const DIRECTIONAL_SEQUENCE = quantifier(
@@ -121,16 +112,8 @@ const DIRECTIONAL_SEQUENCE = quantifier(
   1,
 );
 
-const TIME_VALUE = sequence('time-value', [
-  either(NUMBER, SINGULAR),
-  WHITESPACE,
-  TIME_UNIT,
-]);
-const DATE_VALUE = sequence('date-value', [
-  either(NUMBER, SINGULAR),
-  WHITESPACE,
-  DATE_UNIT,
-]);
+const TIME_VALUE = sequence('time-value', [either(NUMBER, SINGULAR), WHITESPACE, TIME_UNIT]);
+const DATE_VALUE = sequence('date-value', [either(NUMBER, SINGULAR), WHITESPACE, DATE_UNIT]);
 
 // const TIME_PROPERTY = alternation('time-property', [
 //   sequence('time-ordinal', [ORDINAL_NUMBER, SINGULAR_TIME_UNIT]),
@@ -172,12 +155,7 @@ const MINUTES_PART = sequence('minutes-part', [
 
 const SPECIFIC_TIME = alternation('specific-time', [
   // Match 12-hour clock
-  sequence('hour-12-clock', [
-    HOUR_12,
-    optional(MINUTES_PART),
-    OPT_WHITESPACE,
-    MERIDIEM,
-  ]),
+  sequence('hour-12-clock', [HOUR_12, optional(MINUTES_PART), OPT_WHITESPACE, MERIDIEM]),
   // Match 24-hour clock
   sequence('hour-24-clock', [HOUR_24, MINUTES_PART]),
 ]);
@@ -188,10 +166,7 @@ const FULL_TIME = alternation('full-time', [
   COMPLETE_TIME,
 ]);
 
-const TIME = sequence('time', [
-  optional(sequence('at-prefix', [AT, WHITESPACE])),
-  FULL_TIME,
-]);
+const TIME = sequence('time', [optional(sequence('at-prefix', [AT, WHITESPACE])), FULL_TIME]);
 
 const SPECIFIC_DATE = alternation('specific-date', [
   sequence('date-format-1', [MONTH_PART, WHITESPACE, YEAR_PART]),
@@ -200,30 +175,10 @@ const SPECIFIC_DATE = alternation('specific-date', [
 ]);
 
 const RELATIVE_DATE = alternation('relative-date', [
-  sequence('relative-day', [
-    DAYS,
-    WHITESPACE,
-    DIRECTIONAL_SEQUENCE,
-    WEEKS_UNIT,
-  ]),
-  sequence('relative-day', [
-    DIRECTIONAL_SEQUENCE,
-    WEEKS_UNIT,
-    WHITESPACE,
-    DAYS,
-  ]),
-  sequence('relative-month', [
-    MONTH_PART,
-    WHITESPACE,
-    DIRECTIONAL_SEQUENCE,
-    YEARS_UNIT,
-  ]),
-  sequence('relative-month', [
-    DIRECTIONAL_SEQUENCE,
-    YEARS_UNIT,
-    WHITESPACE,
-    MONTH_PART,
-  ]),
+  sequence('relative-day', [DAYS, WHITESPACE, DIRECTIONAL_SEQUENCE, WEEKS_UNIT]),
+  sequence('relative-day', [DIRECTIONAL_SEQUENCE, WEEKS_UNIT, WHITESPACE, DAYS]),
+  sequence('relative-month', [MONTH_PART, WHITESPACE, DIRECTIONAL_SEQUENCE, YEARS_UNIT]),
+  sequence('relative-month', [DIRECTIONAL_SEQUENCE, YEARS_UNIT, WHITESPACE, MONTH_PART]),
 ]);
 
 const DIRECTIONAL_DATE = sequence('directional-date', [
@@ -253,10 +208,7 @@ const FULL_DATE = alternation('full-date', [
   COMPLETE_DATE,
 ]);
 
-const DATE = sequence('date', [
-  optional(sequence('on-prefix', [ON, WHITESPACE])),
-  FULL_DATE,
-]);
+const DATE = sequence('date', [optional(sequence('on-prefix', [ON, WHITESPACE])), FULL_DATE]);
 
 const INDEPENDENT_DATETIME = alternation('independent-date-time', [
   DATE,
@@ -272,16 +224,8 @@ const INDEPENDENT_FULL = alternation('independent-full-date-time', [
   COMPLETE,
 ]);
 
-const DATE_TIME_SEQUENCE = sequence('date-time-sequence', [
-  DATE,
-  WHITESPACE,
-  TIME,
-]);
-const TIME_DATE_SEQUENCE = sequence('time-date-sequence', [
-  TIME,
-  WHITESPACE,
-  DATE,
-]);
+const DATE_TIME_SEQUENCE = sequence('date-time-sequence', [DATE, WHITESPACE, TIME]);
+const TIME_DATE_SEQUENCE = sequence('time-date-sequence', [TIME, WHITESPACE, DATE]);
 // Match {number} {unit} ago
 const DATE_TIME_AGO = sequence('date-time-ago', [
   NUMBER,

@@ -1,7 +1,7 @@
 import { type ExtractedHumaneDate, extract } from './extract';
 import { categorize } from './lexer';
 import { parseDateTime } from './parser';
-import { tokenize } from './tokenizer';
+import tokenize from './tokenizer';
 
 export interface ParseHumaneDateOptions {
   referenceDate?: Date;
