@@ -1,30 +1,58 @@
-import { type ExtractedHumaneDate, extract } from './extract';
-import { categorize } from './lexer';
-import { parseDateTime } from './parser';
+import type { Match } from '../core/combinators';
+import type { Token } from '../core/matcher';
+import { type ExtractedHumaneDate, createExtractedHumaneDate } from './extract';
+import expression from './expression';
 import tokenize from './tokenizer';
 
 export interface ParseHumaneDateOptions {
   referenceDate?: Date;
 }
 
-export function parse(
+// Tries the longest readings at `start` first. When none of them is a real
+// date, nothing matches here, so `feb 31` does not fall back to `feb`.
+function resolveAt(
   input: string,
-  { referenceDate = new Date() }: FromHumaneDateOptions = {},
-): ExtractedHumaneDate[] {
-  const info: ExtractedHumaneDate[] = [];
-  const tokens = tokenize(input);
-  const categorized = categorize(tokens);
-
-  for (let i = 0, len = categorized.nodes.length; i < len; i++) {
-    const node = categorized.nodes[i];
-    const substring = input.substring(node.start, node.end);
-    const tree = parseDateTime(node);
-    if (tree) {
-      info.push(extract(tree, referenceDate, substring));
+  tokens: Token[],
+  start: number,
+  referenceDate: Date,
+): Match<ExtractedHumaneDate> | undefined {
+  const matches = expression(tokens, start);
+  let end = start;
+  for (const match of matches) {
+    end = Math.max(end, match.end);
+  }
+  if (end === start) {
+    return undefined;
+  }
+  const substring = input.substring(tokens[start].start, tokens[end - 1].end);
+  for (const match of matches) {
+    if (match.end === end) {
+      const state = createExtractedHumaneDate(referenceDate, substring);
+      if (match.value(state)) {
+        return { value: state, end };
+      }
     }
   }
+  return undefined;
+}
 
-  return info;
+export function parse(
+  input: string,
+  { referenceDate = new Date() }: ParseHumaneDateOptions = {},
+): ExtractedHumaneDate[] {
+  const tokens = tokenize(input);
+  const results: ExtractedHumaneDate[] = [];
+  let index = 0;
+  while (index < tokens.length) {
+    const resolved = resolveAt(input, tokens, index, referenceDate);
+    if (resolved) {
+      results.push(resolved.value);
+      index = resolved.end;
+    } else {
+      index += 1;
+    }
+  }
+  return results;
 }
 
 export interface FromHumaneDateOptions {

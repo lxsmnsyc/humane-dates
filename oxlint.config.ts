@@ -14,11 +14,11 @@ export default defineConfig({
       },
     },
     {
-      // Grammar rules are matcher functions stored in SCREAMING_CASE
-      // constants, and the lexer calls the top-level rule directly.
-      files: ['packages/humane-dates/src/en/lexer.ts'],
+      // `sequence` builds each result tuple slot by slot, which the type
+      // checker cannot follow, so the finished tuple is asserted once.
+      files: ['packages/humane-dates/src/core/combinators.ts'],
       rules: {
-        'new-cap': 'off',
+        'typescript/no-unsafe-type-assertion': 'off',
       },
     },
     {
