@@ -3,7 +3,8 @@ import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   extends: [selfConfig],
-  ignorePatterns: ['**/dist/**', '**/node_modules/**'],
+  // Agent worktrees under .claude/ hold other branches' work in progress.
+  ignorePatterns: ['**/dist/**', '**/node_modules/**', '.claude/**', '.worktrees/**'],
   overrides: [
     {
       // The entry point only re-exports each locale as a namespace
@@ -19,13 +20,6 @@ export default defineConfig({
       files: ['packages/humane-dates/src/core/combinators.ts'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'off',
-      },
-    },
-    {
-      // The example script logs its results on purpose.
-      files: ['packages/*/example.js'],
-      rules: {
-        'no-console': 'off',
       },
     },
   ],

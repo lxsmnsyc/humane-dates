@@ -14,9 +14,8 @@ type Meridiem = 'am' | 'pm';
 
 const meridiem: Parser<Meridiem> = choice(
   word('am', 'pm'),
-  map(
-    sequence(word('a', 'p'), punct('.'), word('m'), optional(punct('.'))),
-    ([letter]): Meridiem => (letter === 'a' ? 'am' : 'pm'),
+  map(sequence(word('a', 'p'), punct('.'), word('m'), optional(punct('.'))), ([letter]): Meridiem =>
+    letter === 'a' ? 'am' : 'pm',
   ),
 );
 

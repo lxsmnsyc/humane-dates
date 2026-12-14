@@ -2,7 +2,7 @@
   "name": "humane-dates",
   "version": "0.1.6",
   "private": false,
-  "description": "Stringify JS values",
+  "description": "Parse dates written in plain English",
   "homepage": "https://github.com/lxsmnsyc/humane-dates/tree/main/packages/humane-dates",
   "bugs": {
     "url": "https://github.com/lxsmnsyc/humane-dates/issues"
@@ -35,23 +35,19 @@
   "scripts": {
     "prepublishOnly": "tsdown",
     "build": "tsdown",
-    "type-check": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "watch": "tsdown --watch",
-    "test": "vitest",
-    "test:ui": "vitest --ui"
+    "test": "vitest run"
   },
   "dependencies": {
     "date-fns": "^4.1.0"
   },
   "devDependencies": {
-    "@types/node": "^24.10.0",
-    "@vitest/ui": "^4.0.6",
-    "ts-prune": "^0.10.3",
-    "tsdown": "^0.23.0",
-    "tslib": "^2.8.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.6"
+    "@types/node": "^26.6.12",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=10"
