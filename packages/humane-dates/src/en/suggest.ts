@@ -229,7 +229,7 @@ function completion(input: string, referenceDate: Date): string[] {
     }
   } else if (!info.specified.hours) {
     const base = `on ${SHORTHAND_MONTH[info.date.getMonth()]} ${info.date.getDate()} ${info.date.getFullYear()}`;
-    for (let i = 0, max = 24; i <= max; i++) {
+    for (let i = 0; i < 24; i++) {
       results.push(`${base} at ${i}:00`);
     }
   } else if (!info.specified.minutes) {
@@ -246,7 +246,9 @@ function completion(input: string, referenceDate: Date): string[] {
   return results;
 }
 
-export default function suggest(input: string, referenceDate = new Date()): string[] {
+// Builds suggestions from templates. The templates do not know the grammar's
+// ranges, so some of the results are not dates.
+function draft(input: string, referenceDate: Date): string[] {
   const parsed = completion(input, referenceDate);
   if (parsed.length > 0) {
     return parsed;
@@ -286,4 +288,17 @@ export default function suggest(input: string, referenceDate = new Date()): stri
   }
 
   return measure(input, populateByKeyword(input));
+}
+
+// Keeps only the suggestions that `parse` reads back as one whole date, such
+// as no `February 29` in a common year and no `in 4661820 days`.
+export default function suggest(input: string, referenceDate = new Date()): string[] {
+  const results: string[] = [];
+  for (const suggestion of draft(input, referenceDate)) {
+    const parsed = parse(suggestion, { referenceDate });
+    if (parsed.length === 1 && parsed[0].input === suggestion) {
+      results.push(suggestion);
+    }
+  }
+  return results;
 }
