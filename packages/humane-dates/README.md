@@ -2,16 +2,12 @@
 
 > Parse dates written in plain English
 
-[![NPM](https://img.shields.io/npm/v/humane-dates.svg)](https://www.npmjs.com/package/humane-dates) [![JavaScript Style Guide](https://badgen.net/badge/code%20style/airbnb/ff5a5f?icon=airbnb)](https://github.com/airbnb/javascript)
+[![NPM](https://img.shields.io/npm/v/humane-dates.svg)](https://www.npmjs.com/package/humane-dates)
 
 ## Install
 
 ```bash
 npm install --save humane-dates
-```
-
-```bash
-yarn add humane-dates
 ```
 
 ```bash

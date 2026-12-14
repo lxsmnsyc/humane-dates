@@ -1,5 +1,7 @@
 packages:
-  - packages/**/*
-  - benchmark
-onlyBuiltDependencies:
-  - esbuild
+  - packages/*
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+# Vite brings esbuild for vitest. Its platform binary comes as an optional dependency.
+allowBuilds:
+  esbuild: false

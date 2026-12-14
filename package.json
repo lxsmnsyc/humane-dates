@@ -1,30 +1,28 @@
 {
   "name": "root",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "benchmark"
-  ],
   "type": "module",
   "scripts": {
-    "build": "pnpm recursive run build",
-    "fmt": "oxfmt .",
-    "fmt:check": "oxfmt --check .",
+    "build": "pnpm -r --filter=./packages/* build",
+    "test": "pnpm -r --filter=./packages/* test",
+    "typecheck": "pnpm -r typecheck",
     "lint": "oxlint --type-aware",
     "lint:fix": "oxlint --type-aware --fix",
-    "test": "pnpm recursive run test",
-    "type-check": "pnpm recursive run type-check",
-    "cs:ver": "changeset version",
-    "cs:pub": "changeset publish",
-    "cs:add": "changeset add",
-    "cs:init": "changeset init"
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "changeset": "changeset",
+    "version": "changeset version"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.7",
-    "@lxsmnsyc/oxlint-config": "^0.1.2",
-    "oxfmt": "^0.68.0",
-    "oxlint": "^1.83.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "typescript": "^5.9.3"
-  }
+    "@changesets/cli": "^3.2.0",
+    "@lxsmnsyc/oxlint-config": "^0.1.3",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.29.0"
 }
