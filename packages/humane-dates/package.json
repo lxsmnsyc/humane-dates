@@ -1,6 +1,6 @@
 {
   "name": "humane-dates",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "private": false,
   "description": "Parse dates written in plain English",
   "homepage": "https://github.com/lxsmnsyc/humane-dates/tree/main/packages/humane-dates",
